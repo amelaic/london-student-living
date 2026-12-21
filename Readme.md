@@ -80,7 +80,10 @@ python -m venv .venv
 source .venv/bin/activate
 
 ### 3. Installer les dépendances
+
+
 pip install --upgrade pip
+
 pip install "Django>=6.1,<6.2" pillow
 
 ### 4. Appliquer les migrations
