@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Espace agent — London Student Living{% endblock %}
+
+{% block content %}
+<section class="section">
+  <h1>Espace Agent — {{ request.user.get_full_name|default:request.user.email }}</h1>
+  <p>
+    Rôles attribués :
+    {% for role in roles %}
+      <strong>{{ role.name }}</strong>{% if not forloop.last %}, {% endif %}
+    {% empty %}
+      {% if request.user.is_superuser %}<strong>Super Administrateur</strong>{% else %}Aucun rôle attribué{% endif %}
+    {% endfor %}
+  </p>
+  <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+    <a class="btn-outline" href="{% url 'admin:index' %}">Ouvrir l'administration Django</a>
+    <a class="btn-ghost" style="color: var(--ink); border-color: var(--ink);" href="{% url 'accounts:logout' %}">Se déconnecter</a>
+  </div>
+</section>
+{% endblock %}

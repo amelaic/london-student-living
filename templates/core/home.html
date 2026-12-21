@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Accueil — London Student Living{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Votre logement étudiant à Londres.</h1>
+    <p>
+      Recherchez une résidence, déposez votre dossier, suivez vos réservations et gérez votre séjour
+      sur une plateforme centralisée.
+    </p>
+    <div class="hero-actions">
+      <a class="btn-dark" href="#residences">Découvrir les logements &gt;</a>
+      <a class="btn-ghost" href="#comment-ca-marche">Comment ça marche ?</a>
+    </div>
+    <div class="auth-strip">
+      <a href="{% url 'accounts:login' %}">Se connecter</a>
+      <span>·</span>
+      <a href="{% url 'accounts:register' %}">Créer un compte</a>
+      <span>·</span>
+      <a href="{% url 'admin:index' %}">Administration</a>
+    </div>
+  </div>
+  <div class="hero-media">
+    <img src="{% static 'img/london-hero.jpg' %}" alt="Résidence étudiante moderne à Londres">
+  </div>
+</section>
+
+<section id="comment-ca-marche" class="section">
+  <h2>Comment ça marche ?</h2>
+  <div class="steps-grid">
+    {% for num, title, desc in steps %}
+      <article class="step-card">
+        <span class="step-num">{{ num }}</span>
+        <h3>{{ title }}</h3>
+        <p>{{ desc }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="residences" class="section section-muted">
+  <h2>Nos résidences</h2>
+  <p>La liste filtrable des résidences et logements sera branchée apres (<code>residences</code>).</p>
+</section>
+
+<section id="services" class="section">
+  <h2>Services</h2>
+  <p>Espaces communs, paiements, états des lieux, réclamations et maintenance suivis par nos agents.</p>
+</section>
+
+<section id="a-propos" class="section section-muted">
+  <h2>À propos &amp; <span id="contact">Contact</span></h2>
+  <p>Plateforme dédiée aux résidences universitaires privées à Londres, avec accès sécurisé pour étudiants et agents.</p>
+</section>
+{% endblock %}

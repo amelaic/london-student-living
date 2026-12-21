@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Espace étudiant — London Student Living{% endblock %}
+
+{% block content %}
+<section class="section">
+  <h1>Bienvenue, {{ request.user.first_name|default:request.user.email }}</h1>
+  <p>Votre espace étudiant est prêt. Prochaines étapes : recherche de résidences, candidatures et suivi de séjour.</p>
+  <p style="margin-top: 1.5rem;">
+    <a class="btn-outline" href="{% url 'accounts:logout' %}">Se déconnecter</a>
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,343 @@
+:root {
+  --bg: #faf9f6;         
+  --sage: #2c4a3e;        
+  --sage-soft: #e6ede9;   
+  --ink: #1a1a1a;
+  --muted: #efede8;
+  --border: #dcd8d0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+/* Barre de navigation */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 3rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  text-decoration: none;
+  color: var(--sage);
+}
+
+.brand span {
+  color: var(--ink);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  color: var(--sage);
+}
+
+/* Hero en 2 blocs arrondis */
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 1.75rem;
+  padding: 2rem 3rem;
+  min-height: 76vh;
+  background: var(--bg);
+}
+
+.hero-copy {
+  background: var(--sage);
+  color: #ffffff;
+  border-radius: 20px;
+  padding: 4.5rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4rem;
+}
+
+.hero-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e6ede9;
+}
+
+.hero-copy h1 {
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 12ch;
+}
+
+.hero-copy p {
+  font-size: 1.05rem;
+  max-width: 44ch;
+  color: #e2eae5;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+/* Boutons */
+.btn-dark,
+.btn-ghost,
+.btn-outline {
+  display: inline-block;
+  padding: 0.85rem 1.4rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  transition: opacity 0.15s ease;
+}
+
+/* Bouton principal inversé (crème sur vert sauge) */
+.btn-dark {
+  background: #faf9f6;
+  color: var(--sage);
+  border: 1px solid #faf9f6;
+}
+
+/* Bouton secondaire translucide */
+.btn-ghost {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Bouton Connexion dans la navbar */
+.btn-outline {
+  background: var(--sage);
+  color: #ffffff !important;
+  padding: 0.6rem 1.25rem;
+}
+
+.btn-dark:hover,
+.btn-ghost:hover,
+.btn-outline:hover {
+  opacity: 0.88;
+}
+
+/* Liens discrets sous les boutons */
+.auth-strip {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.auth-strip a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-strip a:hover {
+  text-decoration: underline;
+}
+
+/* Image de droite arrondie */
+.hero-media {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--sage-soft);
+}
+
+.hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Sections suivantes */
+.section {
+  padding: 4.5rem 3rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-muted {
+  background: var(--muted);
+  max-width: none;
+}
+
+.section-muted > * {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.step-card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.75rem;
+}
+
+.step-num {
+  display: inline-block;
+  font-weight: 800;
+  color: var(--sage);
+  background: var(--sage-soft);
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.auth-section {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 1.5rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 2.5rem;
+}
+
+.auth-card h1 {
+  font-size: 1.75rem;
+  color: var(--sage);
+  margin-bottom: 0.35rem;
+}
+
+.auth-subtitle {
+  color: #555;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-group input {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+.form-group input:focus {
+  outline: 2px solid var(--sage);
+  border-color: transparent;
+}
+
+.btn-full {
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  margin-top: 0.5rem;
+}
+
+.form-alert,
+.field-error {
+  color: #991b1b;
+  font-size: 0.85rem;
+}
+
+.form-alert {
+  background: #fee2e2;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.auth-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.auth-footer a {
+  color: var(--sage);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    padding: 1rem 1.5rem;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 1.25rem 1.5rem;
+    min-height: auto;
+  }
+  .hero-copy {
+    padding: 3rem 1.75rem;
+  }
+  .hero-media {
+    height: 320px;
+  }
+}

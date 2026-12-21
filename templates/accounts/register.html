@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Inscription étudiant — London Student Living{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <h1>Créer un compte étudiant</h1>
+    <p class="auth-subtitle">Déposez vos candidatures et suivez votre logement à Londres.</p>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="form-group">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<span class="field-error">{{ field.errors|striptags }}</span>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn-outline btn-full">S'inscrire</button>
+    </form>
+
+    <p class="auth-footer">
+      Déjà inscrit ? <a href="{% url 'accounts:login' %}">Se connecter</a>
+    </p>
+  </div>
+</section>
+{% endblock %}
