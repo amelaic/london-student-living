@@ -48,6 +48,7 @@ london_student_living/
 ├── static/           # CSS, images et ressources statiques
 ├── manage.py
 └── README.md
+```
 
 ---
 
