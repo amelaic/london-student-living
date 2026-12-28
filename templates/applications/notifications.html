@@ -1,0 +1,22 @@
+{% extends "accounts/student_base.html" %}
+{% block title %}Mes notifications — London Student Living{% endblock %}
+
+{% block student_content %}
+<section class="section">
+  <h1>Mes notifications</h1>
+  <p><a class="btn-outline" href="{% url 'accounts:student_dashboard' %}">Retour</a></p>
+
+  {% if notifications %}
+    <div style="margin-top: 1.5rem;">
+      {% for notif in notifications %}
+        <div style="padding: 1rem; margin-bottom: 0.75rem; border: 1px solid #d8d5ce; border-radius: 8px; background: {% if notif.is_read %}#faf9f6{% else %}#e8f0ec{% endif %};">
+          <strong>{{ notif.title }}</strong> <small>({{ notif.created_at|date:"d/m/Y H:i" }})</small>
+          <p style="margin: 0.5rem 0 0;">{{ notif.message }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p style="margin-top: 1rem;">Aucune notification pour le moment.</p>
+  {% endif %}
+</section>
+{% endblock %}

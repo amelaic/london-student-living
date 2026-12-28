@@ -14,6 +14,8 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -21,6 +23,11 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("core.urls")),
     # path("residences/", include("residences.urls")),
+    path("logements/", include("residences.urls")),
     path("comptes/", include("accounts.urls")),
-    # path("candidatures/", include("applications.urls")),
+    path("candidatures/", include("applications.urls")),
 ]
+
+# Sert les fichiers médias uniquement en développement local
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

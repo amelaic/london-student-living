@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm
 from .models import StudentProfile, User
+from .models import StudentDocument, StudentProfile
 
 
 class StudentRegistrationForm(UserCreationForm):
@@ -85,3 +86,34 @@ class EmailLoginForm(forms.Form):
 
     def get_user(self):
         return self.user_cache
+
+
+class StudentProfileForm(forms.ModelForm):
+    """Formulaire permettant à l'étudiant de compléter son profil et son contact d'urgence."""
+
+    class Meta:
+        model = StudentProfile
+        # Champs que l'étudiant a le droit de modifier lui-même
+        fields = [
+            "university_ref",
+            "university",
+            "student_id_number",
+            "date_of_birth",
+            "nationality",
+            "emergency_contact_name",
+            "emergency_contact_phone",
+            "emergency_contact_relation",
+        ]
+        # Permet d'afficher un sélecteur de calendrier natif pour la date de naissance
+        widgets = {
+            "date_of_birth": forms.DateInput(attrs={"type": "date"}),
+        }
+
+
+class StudentDocumentForm(forms.ModelForm):
+    """Formulaire permettant à l'étudiant d'envoyer un justificatif (PDF ou image)."""
+
+    class Meta:
+        model = StudentDocument
+        # L'étudiant choisit uniquement le type et le fichier (pas le statut de validation !)
+        fields = ["doc_type", "file"]

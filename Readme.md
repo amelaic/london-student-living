@@ -99,3 +99,5 @@ python manage.py runserver
 L'application est accessible sur http://127.0.0.1:8000/.
 
 ---
+
+pour les test, ajoutez des logement depuis http://127.0.0.1:8000/admin

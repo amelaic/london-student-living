@@ -1,0 +1,45 @@
+<section class="unit-detail-section">
+  <a class="back-link" href="{% url 'residences:unit_list' %}">← Retour aux logements</a>
+
+  <div class="unit-detail-card">
+    {% if unit.image %}
+      <div class="unit-detail-media">
+        <img src="{{ unit.image.url }}" alt="{{ unit.residence.name }} — {{ unit.code }}">
+      </div>
+    {% else %}
+      <div class="unit-detail-media unit-media-placeholder">
+        <span>{{ unit.get_unit_type_display }}</span>
+      </div>
+    {% endif %}
+
+    <div class="unit-detail-info">
+      <div class="unit-card-top">
+        <span class="unit-badge">{{ unit.get_unit_type_display }}</span>
+        <span class="unit-code">#{{ unit.code }}</span>
+      </div>
+
+      <h1>{{ unit.residence.name }}</h1>
+      <p class="unit-location">Quartier : {{ unit.residence.borough|default:"Londres" }}</p>
+
+      {% if unit.description %}
+        <p class="unit-detail-desc">{{ unit.description }}</p>
+      {% endif %}
+
+      <div class="unit-price">
+        <strong>{{ unit.monthly_rent }} £</strong> <span>/ mois</span>
+      </div>
+
+      <div class="unit-card-actions">
+        {% if request.user.is_authenticated %}
+          <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">
+            Postuler pour ce logement
+          </a>
+        {% else %}
+          <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}%3Fresidence%3D{{ unit.residence.id }}%26type%3D{{ unit.unit_type }}">
+            Se connecter pour postuler
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>

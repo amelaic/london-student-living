@@ -1,58 +1,112 @@
 {% extends "base.html" %}
 {% load static %}
-
 {% block title %}Accueil — London Student Living{% endblock %}
 
 {% block content %}
+<!-- 1. Hero Section avec photo en arrière-plan -->
 <section class="hero">
   <div class="hero-copy">
-    <h1>Votre logement étudiant à Londres.</h1>
+    <span class="hero-badge">Logement étudiant à Londres</span>
+    <h1>Trouvez votre résidence étudiante en toute sérénité</h1>
     <p>
-      Recherchez une résidence, déposez votre dossier, suivez vos réservations et gérez votre séjour
-      sur une plateforme centralisée.
+      Découvrez nos studios et chambres vérifiés dans les meilleurs quartiers de Londres,
+      déposez votre candidature en ligne et suivez son avancement en temps réel.
     </p>
     <div class="hero-actions">
-      <a class="btn-dark" href="#residences">Découvrir les logements &gt;</a>
-      <a class="btn-ghost" href="#comment-ca-marche">Comment ça marche ?</a>
-    </div>
-    <div class="auth-strip">
-      <a href="{% url 'accounts:login' %}">Se connecter</a>
-      <span>·</span>
-      <a href="{% url 'accounts:register' %}">Créer un compte</a>
-      <span>·</span>
-      <a href="{% url 'admin:index' %}">Administration</a>
+      <a class="btn-dark" href="{% url 'residences:unit_list' %}">Explorer nos logements</a>
+      {% if request.user.is_authenticated %}
+        <a class="btn-ghost" href="{% url 'accounts:student_dashboard' %}">Mon espace étudiant</a>
+      {% else %}
+        <a class="btn-ghost" href="{% url 'accounts:login' %}">Se connecter</a>
+      {% endif %}
     </div>
   </div>
+
   <div class="hero-media">
-    <img src="{% static 'img/london-hero.jpg' %}" alt="Résidence étudiante moderne à Londres">
+    {% with first_unit=featured_units.0 %}
+      
+        <img src="{% static 'img/london-hero.jpg' %}" alt="Logement étudiant à Londres">
+    {% endwith %}
   </div>
 </section>
 
-<section id="comment-ca-marche" class="section">
-  <h2>Comment ça marche ?</h2>
+<!-- 2. Comment ça marche (3 étapes) -->
+<section class="home-section">
+  <div class="section-heading">
+    <h2>Comment ça marche ?</h2>
+    <p>Un parcours simple, pensé pour les étudiants internationaux et locaux.</p>
+  </div>
   <div class="steps-grid">
-    {% for num, title, desc in steps %}
-      <article class="step-card">
-        <span class="step-num">{{ num }}</span>
-        <h3>{{ title }}</h3>
-        <p>{{ desc }}</p>
+    <div class="step-card">
+      <span class="step-number">01</span>
+      <h3>Explorez le catalogue</h3>
+      <p>Filtrez nos résidences par quartier et par type de logement (Studio, En-suite, Single, Shared).</p>
+    </div>
+    <div class="step-card">
+      <span class="step-number">02</span>
+      <h3>Déposez vos vœux</h3>
+      <p>Complétez votre profil, ajoutez vos justificatifs et classez vos logements par ordre de préférence.</p>
+    </div>
+    <div class="step-card">
+      <span class="step-number">03</span>
+      <h3>Suivez votre dossier</h3>
+      <p>Recevez des notifications automatiques à chaque changement de statut jusqu'à la réservation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Logements à la une -->
+{% if featured_units %}
+<section class="home-section home-section-tinted">
+  <div class="section-heading-row">
+    <div>
+      <h2>Logements à la une</h2>
+      <p>Quelques-uns de nos logements actuellement disponibles.</p>
+    </div>
+    <a class="btn-outline" href="{% url 'residences:unit_list' %}">Tout voir →</a>
+  </div>
+
+  <div class="units-grid">
+    {% for unit in featured_units %}
+      <article class="unit-card">
+        {% if unit.image %}
+          <div class="unit-media">
+            <img src="{{ unit.image.url }}" alt="{{ unit.residence.name }} — {{ unit.code }}">
+          </div>
+        {% else %}
+          <div class="unit-media unit-media-placeholder">
+            <span>{{ unit.get_unit_type_display }}</span>
+          </div>
+        {% endif %}
+
+        <div class="unit-card-top">
+          <span class="unit-badge">{{ unit.get_unit_type_display }}</span>
+          <span class="unit-code">#{{ unit.code }}</span>
+        </div>
+
+        <h3 class="unit-title">{{ unit.residence.name }}</h3>
+        <p class="unit-location">Quartier : {{ unit.residence.borough|default:"Londres" }}</p>
+
+        <div class="unit-price">
+          <strong>{{ unit.monthly_rent }} £</strong> <span>/ mois</span>
+        </div>
+
+        <div class="unit-card-actions">
+          <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
+          <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">
+            Postuler
+          </a>
+        </div>
       </article>
     {% endfor %}
   </div>
 </section>
+{% endif %}
 
-<section id="residences" class="section section-muted">
-  <h2>Nos résidences</h2>
-  <p>La liste filtrable des résidences et logements sera branchée apres (<code>residences</code>).</p>
-</section>
-
-<section id="services" class="section">
-  <h2>Services</h2>
-  <p>Espaces communs, paiements, états des lieux, réclamations et maintenance suivis par nos agents.</p>
-</section>
-
-<section id="a-propos" class="section section-muted">
-  <h2>À propos &amp; <span id="contact">Contact</span></h2>
-  <p>Plateforme dédiée aux résidences universitaires privées à Londres, avec accès sécurisé pour étudiants et agents.</p>
+<!-- 4. Bandeau d'appel à l'action final -->
+<section class="home-cta">
+  <h2>Prêt à réserver votre prochain logement à Londres ?</h2>
+  <p>Déposez votre candidature en quelques minutes et suivez chaque étape depuis votre espace étudiant.</p>
+  <a class="btn-primary" href="{% url 'applications:create' %}">Déposer une candidature</a>
 </section>
 {% endblock %}

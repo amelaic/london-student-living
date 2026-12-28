@@ -99,16 +99,42 @@ class Role(models.Model):
 
 
 class StudentProfile(models.Model):
+    """Informations complémentaires propres à un étudiant."""
+
+    # Lien 1-à-1 avec le compte utilisateur (un étudiant = un seul profil)
     user = models.OneToOneField(
         User,
         on_delete=models.CASCADE,
         related_name="student_profile",
         limit_choices_to={"user_type": User.UserType.STUDENT},
     )
-    university = models.CharField("Université / École", max_length=150, blank=True)
+
+    # Lien vers la table University créée dans residences (optionnel au début)
+    university_ref = models.ForeignKey(
+        "residences.University",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="students",
+        verbose_name="Université (liste)",
+    )
+    # Champ texte libre gardé en secours si l'université n'est pas encore dans la liste
+    university = models.CharField("Université / École (texte libre)", max_length=150, blank=True)
     student_id_number = models.CharField("Numéro étudiant", max_length=50, blank=True)
     date_of_birth = models.DateField("Date de naissance", null=True, blank=True)
     nationality = models.CharField("Nationalité", max_length=80, blank=True)
+
+    # --- Contact d'urgence ---
+    emergency_contact_name = models.CharField(
+        "Nom du contact d'urgence", max_length=120, blank=True
+    )
+    emergency_contact_phone = models.CharField(
+        "Téléphone du contact d'urgence", max_length=25, blank=True
+    )
+    emergency_contact_relation = models.CharField(
+        "Lien avec l'étudiant (ex: Parent)", max_length=60, blank=True
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -116,7 +142,63 @@ class StudentProfile(models.Model):
         verbose_name_plural = "Profils étudiants"
 
     def __str__(self):
+        # Affiche le nom complet de l'étudiant, sinon son email
         return f"Étudiant : {self.user.get_full_name() or self.user.email}"
+
+    def has_emergency_contact(self) -> bool:
+        """Vérifie si le contact d'urgence est bien renseigné (nom + téléphone)."""
+        return bool(self.emergency_contact_name and self.emergency_contact_phone)
+
+
+class StudentDocument(models.Model):
+    """Justificatif déposé par un étudiant (passeport, lettre d'admission, etc.)."""
+
+    # Types de documents acceptés
+    class DocumentType(models.TextChoices):
+        PASSPORT = "PASSPORT", "Passeport / Pièce d'identité"
+        ADMISSION_LETTER = "ADMISSION_LETTER", "Lettre d'admission universitaire"
+        VISA = "VISA", "Visa / Share code"
+        PROOF_OF_FUNDS = "PROOF_OF_FUNDS", "Justificatif de ressources"
+        OTHER = "OTHER", "Autre justificatif"
+
+    # Statut de vérification par un agent
+    class VerificationStatus(models.TextChoices):
+        PENDING = "PENDING", "En attente de vérification"
+        APPROVED = "APPROVED", "Validé"
+        REJECTED = "REJECTED", "Refusé"
+
+    # Étudiant propriétaire du document
+    student = models.ForeignKey(
+        StudentProfile,
+        on_delete=models.CASCADE,
+        related_name="documents",
+        verbose_name="Étudiant",
+    )
+    doc_type = models.CharField(
+        "Type de document",
+        max_length=30,
+        choices=DocumentType.choices,
+    )
+    # Fichier enregistré dans le dossier media/student_documents/
+    file = models.FileField("Fichier", upload_to="student_documents/%Y/%m/")
+    status = models.CharField(
+        "Statut",
+        max_length=15,
+        choices=VerificationStatus.choices,
+        default=VerificationStatus.PENDING,
+    )
+    # Remarque éventuelle de l'agent (ex: "Image floue, merci de renvoyer")
+    review_note = models.TextField("Commentaire de vérification", blank=True)
+    uploaded_at = models.DateTimeField("Date de dépôt", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Justificatif étudiant"
+        verbose_name_plural = "Justificatifs étudiants"
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        # Ex: "Passeport - Amira Benali (En attente de vérification)"
+        return f"{self.get_doc_type_display()} - {self.student.user.email} ({self.get_status_display()})"
 
 
 class AgentProfile(models.Model):

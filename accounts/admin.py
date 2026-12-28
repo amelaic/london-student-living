@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import AgentProfile, Role, StudentProfile, User
+from .models import AgentProfile, Role, StudentDocument, StudentProfile, User
 
 
 class StudentProfileInline(admin.StackedInline):
@@ -85,3 +85,11 @@ class AgentProfileAdmin(admin.ModelAdmin):
     @admin.display(description="Rôles")
     def get_roles(self, obj):
         return ", ".join(role.name for role in obj.roles.all()) or "Aucun"
+
+@admin.register(StudentDocument)
+class StudentDocumentAdmin(admin.ModelAdmin):
+    """Permet de consulter, filtrer et valider les justificatifs étudiants."""
+
+    list_display = ("student", "doc_type", "status", "uploaded_at")
+    list_filter = ("doc_type", "status")
+    search_fields = ("student__user__email", "student__user__first_name", "student__user__last_name")

@@ -1,14 +1,11 @@
 from django.shortcuts import render
-
-# Create your views here.
-from django.shortcuts import render
+from residences.models import Unit
 
 
 def home(request):
-    steps = [
-        ("01", "Découvrir", "Explorez nos résidences à Londres selon le quartier, le budget et le type de logement."),
-        ("02", "Candidater", "Déposez votre dossier étudiant, vos préférences et vos documents justificatifs."),
-        ("03", "Valider l'offre", "Recevez une proposition d'un agent, acceptez-la et signez votre accord d'occupation."),
-        ("04", "emménager", "Suivez vos paiements, états des lieux, réservations d'espaces et demandes de maintenance."),
-    ]
-    return render(request, "core/home.html", {"steps": steps})
+    """Affiche la page d'accueil avec 3 logements disponibles mis en avant."""
+    featured_units = (
+        Unit.objects.select_related("residence")
+        .filter(is_available=True, residence__is_active=True)[:3]
+    )
+    return render(request, "core/home.html", {"featured_units": featured_units})

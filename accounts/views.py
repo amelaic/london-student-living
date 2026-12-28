@@ -3,6 +3,8 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from .forms import EmailLoginForm, StudentRegistrationForm
+from .forms import StudentDocumentForm, StudentProfileForm
+from .models import StudentDocument, User
 
 
 def _redirect_by_role(user):
@@ -65,3 +67,55 @@ def agent_dashboard(request):
     if hasattr(request.user, "agent_profile"):
         roles = request.user.agent_profile.roles.all()
     return render(request, "accounts/agent_dashboard.html", {"roles": roles})
+
+
+@login_required
+def student_profile_view(request):
+    """Affiche et met à jour le profil de l'étudiant connecté."""
+    # Sécurité : si un agent essaie d'ouvrir cette page, on le renvoie vers son espace
+    if request.user.user_type != User.UserType.STUDENT:
+        return redirect("accounts:agent_dashboard")
+
+    # Récupère le profil lié à l'étudiant connecté
+    profile = request.user.student_profile
+
+    if request.method == "POST":
+        # On remplit le formulaire avec les nouvelles données envoyées
+        form = StudentProfileForm(request.POST, instance=profile)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Votre profil a bien été mis à jour.")
+            return redirect("accounts:student_profile")
+    else:
+        # En GET, on affiche le formulaire pré-rempli avec les infos actuelles
+        form = StudentProfileForm(instance=profile)
+
+    return render(request, "accounts/student_profile.html", {"form": form, "profile": profile})
+
+
+@login_required
+def student_documents_view(request):
+    """Permet à l'étudiant de consulter ses justificatifs et d'en déposer de nouveaux."""
+    if request.user.user_type != User.UserType.STUDENT:
+        return redirect("accounts:agent_dashboard")
+
+    profile = request.user.student_profile
+    documents = profile.documents.all()
+
+    if request.method == "POST":
+        # request.FILES est obligatoire pour récupérer le fichier uploadé
+        form = StudentDocumentForm(request.POST, request.FILES)
+        if form.is_valid():
+            doc = form.save(commit=False)  # On attend avant de sauvegarder
+            doc.student = profile          # On associe le document à l'étudiant connecté
+            doc.save()
+            messages.success(request, "Votre justificatif a bien été envoyé.")
+            return redirect("accounts:student_documents")
+    else:
+        form = StudentDocumentForm()
+
+    return render(
+        request,
+        "accounts/student_documents.html",
+        {"form": form, "documents": documents},
+    )

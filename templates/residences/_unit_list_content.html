@@ -1,0 +1,92 @@
+<section class="catalog-section">
+  <div class="catalog-header">
+    <h1>Nos logements disponibles</h1>
+    <p>Explorez nos chambres et studios à Londres, puis postulez directement depuis la fiche du logement.</p>
+  </div>
+
+  <!-- Barre de filtres -->
+  <form method="get" class="filter-bar">
+    <div class="filter-group">
+      <label for="residence">Résidence</label>
+      <select name="residence" id="residence">
+        <option value="">Toutes</option>
+        {% for res in residences %}
+          <option value="{{ res.id }}" {% if selected_residence == res.id|stringformat:"s" %}selected{% endif %}>
+            {{ res.name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="borough">Quartier</label>
+      <select name="borough" id="borough">
+        <option value="">Tous</option>
+        {% for b in boroughs %}
+          <option value="{{ b }}" {% if selected_borough == b %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="unit_type">Type de logement</label>
+      <select name="unit_type" id="unit_type">
+        <option value="">Tous</option>
+        {% for code, label in unit_types %}
+          <option value="{{ code }}" {% if selected_type == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="filter-actions">
+      <button type="submit" class="btn-primary">Filtrer</button>
+      <a class="btn-outline" href="{% url 'residences:unit_list' %}">Réinitialiser</a>
+    </div>
+  </form>
+
+  <!-- Grille des cartes de logements -->
+  {% if units %}
+    <div class="units-grid">
+      {% for unit in units %}
+        <article class="unit-card">
+          {% if unit.image %}
+            <div class="unit-media">
+              <img src="{{ unit.image.url }}" alt="{{ unit.residence.name }} — {{ unit.code }}">
+            </div>
+          {% else %}
+            <div class="unit-media unit-media-placeholder">
+              <span>{{ unit.get_unit_type_display }}</span>
+            </div>
+          {% endif %}
+
+          <div class="unit-card-top">
+            <span class="unit-badge">{{ unit.get_unit_type_display }}</span>
+            <span class="unit-code">#{{ unit.code }}</span>
+          </div>
+
+          <h3 class="unit-title">{{ unit.residence.name }}</h3>
+          <p class="unit-location">Quartier : {{ unit.residence.borough|default:"Londres" }}</p>
+
+          <div class="unit-price">
+            <strong>{{ unit.monthly_rent }} £</strong> <span>/ mois</span>
+          </div>
+
+          <div class="unit-card-actions">
+            <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
+            {% if request.user.is_authenticated %}
+              <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">
+                Postuler
+              </a>
+            {% else %}
+              <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}%3Fresidence%3D{{ unit.residence.id }}%26type%3D{{ unit.unit_type }}">
+                Postuler
+              </a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">Aucun logement ne correspond à vos critères pour le moment.</p>
+  {% endif %}
+</section>

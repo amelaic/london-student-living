@@ -1,0 +1,43 @@
+{% extends "accounts/student_base.html" %}
+{% block title %}Mes justificatifs — London Student Living{% endblock %}
+
+{% block student_content %}
+<section class="section">
+  <h1>Mes justificatifs</h1>
+  <p>Déposez vos pièces (passeport, lettre d'admission, visa, justificatif de ressources).</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <p style="padding: 0.75rem; background: #e8f0ec; color: #2c4a3e; border-radius: 6px;">
+        {{ message }}
+      </p>
+    {% endfor %}
+  {% endif %}
+
+  <!-- enctype="multipart/form-data" est OBLIGATOIRE pour envoyer un fichier -->
+  <form method="post" enctype="multipart/form-data" style="max-width: 500px; margin: 1.5rem 0;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-primary">Envoyer le document</button>
+    <a class="btn-outline" href="{% url 'accounts:student_dashboard' %}">Retour</a>
+  </form>
+
+  <h2>Documents déjà envoyés</h2>
+  {% if documents %}
+    <ul>
+      {% for doc in documents %}
+        <li style="margin-bottom: 0.75rem;">
+          <strong>{{ doc.get_doc_type_display }}</strong> —
+          <span>Statut : {{ doc.get_status_display }}</span>
+          (<a href="{{ doc.file.url }}" target="_blank">Voir le fichier</a>)
+          {% if doc.review_note %}
+            <br><small>Remarque de l'agent : {{ doc.review_note }}</small>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Aucun justificatif déposé pour le moment.</p>
+  {% endif %}
+</section>
+{% endblock %}

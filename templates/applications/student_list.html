@@ -1,0 +1,47 @@
+{% extends "accounts/student_base.html" %}
+{% block title %}Mes candidatures — London Student Living{% endblock %}
+
+{% block student_content %}
+<section class="section">
+  <h1>Mes candidatures</h1>
+
+  {% if messages %}
+    {% for message in messages %}
+      <p style="padding: 0.75rem; background: #e8f0ec; color: #2c4a3e; border-radius: 6px;">
+        {{ message }}
+      </p>
+    {% endfor %}
+  {% endif %}
+
+  <div style="margin: 1.5rem 0; display: flex; gap: 1rem; flex-wrap: wrap;">
+    <a class="btn-primary" href="{% url 'applications:create' %}">Nouvelle candidature</a>
+    <a class="btn-outline" href="{% url 'applications:notifications' %}">Mes notifications</a>
+    <a class="btn-outline" href="{% url 'accounts:student_dashboard' %}">Retour</a>
+  </div>
+
+  {% if applications %}
+    {% for app in applications %}
+      <div style="border: 1px solid #d8d5ce; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; background: #fff;">
+        <h3>Candidature #{{ app.pk }} — {{ app.get_status_display }}</h3>
+        <p>
+          <strong>Période souhaitée :</strong> du {{ app.desired_start_date }} au {{ app.desired_end_date }}<br>
+          <strong>Dossier complet :</strong> {% if app.is_complete %}Oui{% else %}Non (pensez à compléter votre profil et justificatifs){% endif %}
+        </p>
+        {% if app.decision_reason %}
+          <p><strong>Motif :</strong> {{ app.decision_reason }}</p>
+        {% endif %}
+        {% if app.preferences.all %}
+          <p><strong>Vœux :</strong></p>
+          <ul>
+            {% for pref in app.preferences.all %}
+              <li>Choix {{ pref.rank }} : {{ pref.residence.name }} — {{ pref.get_preferred_unit_type_display }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p>Vous n'avez encore déposé aucune candidature.</p>
+  {% endif %}
+</section>
+{% endblock %}

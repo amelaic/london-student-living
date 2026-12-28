@@ -1,0 +1,24 @@
+{% extends "accounts/student_base.html" %}
+{% block title %}Mon profil — London Student Living{% endblock %}
+
+{% block student_content %}
+<section class="section">
+  <h1>Mon profil étudiant</h1>
+  <p>Complétez vos informations et votre contact d'urgence avant de déposer une candidature.</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <p style="padding: 0.75rem; background: #e8f0ec; color: #2c4a3e; border-radius: 6px;">
+        {{ message }}
+      </p>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" style="max-width: 600px; margin-top: 1.5rem;">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn-primary">Enregistrer mon profil</button>
+    <a class="btn-outline" href="{% url 'accounts:student_dashboard' %}">Retour</a>
+  </form>
+</section>
+{% endblock %}
