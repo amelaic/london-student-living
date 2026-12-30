@@ -2,25 +2,33 @@
 {% block title %}Déposer une candidature — London Student Living{% endblock %}
 
 {% block student_content %}
-<section class="section">
-  <h1>Nouvelle candidature</h1>
-  <p>Choisissez vos dates de séjour et classez vos vœux de résidence par ordre de préférence.</p>
+<section class="page-section">
+  <div class="page-header">
+    <h1>Nouvelle candidature</h1>
+    <p>Choisissez vos dates de séjour et classez vos vœux de résidence par ordre de préférence.</p>
+  </div>
 
-  <form method="post" style="max-width: 700px; margin-top: 1.5rem;">
+  <form method="post" class="styled-form">
     {% csrf_token %}
-    <h2>1. Informations générales</h2>
-    {{ form.as_p }}
+    <div class="form-section">
+      <h2 class="form-section-title">1. Informations générales</h2>
+      {{ form.as_p }}
+    </div>
 
-    <h2>2. Mes vœux classés</h2>
-    {{ formset.management_form }}
-    {% for pref_form in formset %}
-      <div style="padding: 0.75rem; margin-bottom: 0.75rem; border: 1px solid #d8d5ce; border-radius: 6px;">
-        {{ pref_form.as_p }}
-      </div>
-    {% endfor %}
+    <div class="form-section">
+      <h2 class="form-section-title">2. Mes vœux classés</h2>
+      {{ formset.management_form }}
+      {% for pref_form in formset %}
+        <div class="pref-card">
+          {{ pref_form.as_p }}
+        </div>
+      {% endfor %}
+    </div>
 
-    <button type="submit" class="btn-primary">Envoyer ma candidature</button>
-    <a class="btn-outline" href="{% url 'applications:student_list' %}">Annuler</a>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Envoyer ma candidature</button>
+      <a class="btn-outline" href="{% url 'applications:student_list' %}">Annuler</a>
+    </div>
   </form>
 </section>
 {% endblock %}

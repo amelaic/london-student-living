@@ -1,7 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="fr">
-  
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,10 +11,10 @@
   <header class="navbar">
     <a class="brand" href="{% url 'core:home' %}">London<br><span>Student Living.</span></a>
     <nav class="nav-links" aria-label="Navigation principale">
-      <a href="{% url 'core:home' %}">Accueil</a>
-      <a href="#residences">Nos résidences</a>
-      <a href="#services">Services</a>
-      <a href="#a-propos">À propos</a>
+      <a href="{% url 'core:home' %}" class="{% if request.resolver_match.url_name == 'home' %}nav-active{% endif %}">Accueil</a>
+      <a href="{% url 'residences:unit_list' %}" class="{% if request.resolver_match.app_name == 'residences' %}nav-active{% endif %}">Nos résidences</a>
+      <a href="{% url 'core:home' %}#services">Services</a>
+      <a href="{% url 'core:home' %}#a-propos">À propos</a>
       <a href="#contact">Contact</a>
       {% if user.is_authenticated %}
         <a href="{% if user.is_student %}{% url 'accounts:student_dashboard' %}{% else %}{% url 'accounts:agent_dashboard' %}{% endif %}">Mon espace</a>
@@ -29,5 +28,58 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-inner">
+      <div class="footer-brand-col">
+        <a class="brand brand-footer" href="{% url 'core:home' %}">London<br><span>Student Living.</span></a>
+        <p>
+          Plateforme de gestion des résidences universitaires privées à Londres.
+          Recherche de logements, candidatures en ligne et suivi du séjour étudiant.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Navigation</h3>
+        <ul>
+          <li><a href="{% url 'core:home' %}">Accueil</a></li>
+          <li><a href="{% url 'residences:unit_list' %}">Nos résidences</a></li>
+          <li><a href="{% url 'core:home' %}#services">Services</a></li>
+          <li><a href="{% url 'core:home' %}#a-propos">À propos</a></li>
+          {% if user.is_authenticated %}
+            <li><a href="{% if user.is_student %}{% url 'accounts:student_dashboard' %}{% else %}{% url 'accounts:agent_dashboard' %}{% endif %}">Mon espace</a></li>
+          {% else %}
+            <li><a href="{% url 'accounts:login' %}">Connexion</a></li>
+            <li><a href="{% url 'accounts:register' %}">Créer un compte</a></li>
+          {% endif %}
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <ul class="footer-contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <a href="mailto:contact@londonstudentliving.co.uk">contact@londonstudentliving.co.uk</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>Londres, Royaume-Uni</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>London Student Living — Résidences universitaires à Londres</span>
+      <span>© 2026 Tous droits réservés</span>
+    </div>
+  </footer>
 </body>
 </html>

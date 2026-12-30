@@ -2,42 +2,55 @@
 {% block title %}Mes justificatifs — London Student Living{% endblock %}
 
 {% block student_content %}
-<section class="section">
-  <h1>Mes justificatifs</h1>
-  <p>Déposez vos pièces (passeport, lettre d'admission, visa, justificatif de ressources).</p>
+<section class="page-section">
+  <div class="page-header">
+    <h1>Mes justificatifs</h1>
+    <p>Déposez vos pièces (passeport, lettre d'admission, visa, justificatif de ressources).</p>
+  </div>
 
   {% if messages %}
     {% for message in messages %}
-      <p style="padding: 0.75rem; background: #e8f0ec; color: #2c4a3e; border-radius: 6px;">
-        {{ message }}
-      </p>
+      <p class="flash-message">{{ message }}</p>
     {% endfor %}
   {% endif %}
 
   <!-- enctype="multipart/form-data" est OBLIGATOIRE pour envoyer un fichier -->
-  <form method="post" enctype="multipart/form-data" style="max-width: 500px; margin: 1.5rem 0;">
+  <form method="post" enctype="multipart/form-data" class="styled-form styled-form-narrow">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit" class="btn-primary">Envoyer le document</button>
-    <a class="btn-outline" href="{% url 'accounts:student_dashboard' %}">Retour</a>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Envoyer le document</button>
+      <a class="btn-outline" href="{% url 'accounts:student_dashboard' %}">Retour</a>
+    </div>
   </form>
 
-  <h2>Documents déjà envoyés</h2>
-  {% if documents %}
-    <ul>
-      {% for doc in documents %}
-        <li style="margin-bottom: 0.75rem;">
-          <strong>{{ doc.get_doc_type_display }}</strong> —
-          <span>Statut : {{ doc.get_status_display }}</span>
-          (<a href="{{ doc.file.url }}" target="_blank">Voir le fichier</a>)
-          {% if doc.review_note %}
-            <br><small>Remarque de l'agent : {{ doc.review_note }}</small>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>Aucun justificatif déposé pour le moment.</p>
-  {% endif %}
+  <div class="documents-section">
+    <h2>Documents déjà envoyés</h2>
+    {% if documents %}
+      <ul class="documents-list">
+        {% for doc in documents %}
+          <li class="document-item">
+            <div class="document-info">
+              <strong class="document-title">{{ doc.get_doc_type_display }}</strong>
+              <span class="doc-status">Statut : {{ doc.get_status_display }}</span>
+              {% if doc.review_note %}
+                <small class="doc-note">Remarque de l'agent : {{ doc.review_note }}</small>
+              {% endif %}
+            </div>
+            <a class="doc-link" href="{{ doc.file.url }}" target="_blank">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                <path d="M15 3h6v6"/>
+                <path d="M10 14 21 3"/>
+              </svg>
+              Voir le fichier
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-state">Aucun justificatif déposé pour le moment.</p>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

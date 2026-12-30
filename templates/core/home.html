@@ -3,110 +3,364 @@
 {% block title %}Accueil — London Student Living{% endblock %}
 
 {% block content %}
-<!-- 1. Hero Section avec photo en arrière-plan -->
-<section class="hero">
-  <div class="hero-copy">
-    <span class="hero-badge">Logement étudiant à Londres</span>
-    <h1>Trouvez votre résidence étudiante en toute sérénité</h1>
+<!-- 1. Hero plein format architectural -->
+<section class="hero-split">
+  <div class="hero-split-copy">
+    <span class="hero-kicker">Résidences étudiantes · Londres</span>
+    <h1>Trouvez votre logement étudiant à Londres sans intermédiaire</h1>
     <p>
-      Découvrez nos studios et chambres vérifiés dans les meilleurs quartiers de Londres,
-      déposez votre candidature en ligne et suivez son avancement en temps réel.
+      London Student Living regroupe nos chambres et studios vérifiés dans des résidences universitaires
+      à Londres. Consultez les disponibilités, déposez votre dossier en ligne et suivez son avancement
+      jusqu'à la réservation.
     </p>
     <div class="hero-actions">
-      <a class="btn-dark" href="{% url 'residences:unit_list' %}">Explorer nos logements</a>
+      <a class="btn-dark" href="{% url 'residences:unit_list' %}">Voir les logements</a>
       {% if request.user.is_authenticated %}
-        <a class="btn-ghost" href="{% url 'accounts:student_dashboard' %}">Mon espace étudiant</a>
+        <a class="btn-ghost" href="{% if request.user.is_student %}{% url 'accounts:student_dashboard' %}{% else %}{% url 'accounts:agent_dashboard' %}{% endif %}">Mon espace</a>
       {% else %}
         <a class="btn-ghost" href="{% url 'accounts:login' %}">Se connecter</a>
       {% endif %}
     </div>
+
+    <dl class="hero-facts">
+      <div>
+        <dt>Résidences actives</dt>
+        <dd>{{ residence_count }}</dd>
+      </div>
+      <div>
+        <dt>Logements libres</dt>
+        <dd>{{ available_units_count }}</dd>
+      </div>
+      <div>
+        <dt>Types de chambres</dt>
+        <dd>{{ unit_types|length }}</dd>
+      </div>
+    </dl>
   </div>
 
-  <div class="hero-media">
-    {% with first_unit=featured_units.0 %}
-      
-        <img src="{% static 'img/london-hero.jpg' %}" alt="Logement étudiant à Londres">
-    {% endwith %}
-  </div>
-</section>
-
-<!-- 2. Comment ça marche (3 étapes) -->
-<section class="home-section">
-  <div class="section-heading">
-    <h2>Comment ça marche ?</h2>
-    <p>Un parcours simple, pensé pour les étudiants internationaux et locaux.</p>
-  </div>
-  <div class="steps-grid">
-    <div class="step-card">
-      <span class="step-number">01</span>
-      <h3>Explorez le catalogue</h3>
-      <p>Filtrez nos résidences par quartier et par type de logement (Studio, En-suite, Single, Shared).</p>
-    </div>
-    <div class="step-card">
-      <span class="step-number">02</span>
-      <h3>Déposez vos vœux</h3>
-      <p>Complétez votre profil, ajoutez vos justificatifs et classez vos logements par ordre de préférence.</p>
-    </div>
-    <div class="step-card">
-      <span class="step-number">03</span>
-      <h3>Suivez votre dossier</h3>
-      <p>Recevez des notifications automatiques à chaque changement de statut jusqu'à la réservation.</p>
-    </div>
+  <div class="hero-split-media">
+    <img src="{% static 'img/london-hero.jpg' %}" alt="Façade résidentielle à Londres">
   </div>
 </section>
 
-<!-- 3. Logements à la une -->
-{% if featured_units %}
-<section class="home-section home-section-tinted">
-  <div class="section-heading-row">
-    <div>
-      <h2>Logements à la une</h2>
-      <p>Quelques-uns de nos logements actuellement disponibles.</p>
+<!-- 2. Résidences à la une & types de logements -->
+<section class="band band-cream" id="residences">
+  <div class="band-inner">
+    <div class="section-heading-row">
+      <div>
+        <span class="section-eyebrow">Catalogue</span>
+        <h2>Logements actuellement disponibles</h2>
+        <p>Sélection issue directement des disponibilités de nos résidences actives.</p>
+      </div>
+      <a class="btn-outline" href="{% url 'residences:unit_list' %}">
+        Tout le catalogue
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/>
+          <path d="m12 5 7 7-7 7"/>
+        </svg>
+      </a>
     </div>
-    <a class="btn-outline" href="{% url 'residences:unit_list' %}">Tout voir →</a>
-  </div>
 
-  <div class="units-grid">
-    {% for unit in featured_units %}
-      <article class="unit-card">
-        {% if unit.image %}
-          <div class="unit-media">
-            <img src="{{ unit.image.url }}" alt="{{ unit.residence.name }} — {{ unit.code }}">
-          </div>
-        {% else %}
-          <div class="unit-media unit-media-placeholder">
-            <span>{{ unit.get_unit_type_display }}</span>
-          </div>
-        {% endif %}
+    {% if featured_units %}
+      {% if featured_units|length == 1 %}
+        {% with unit=featured_units.0 %}
+          <article class="featured-single">
+            {% if unit.image %}
+              <div class="featured-single-media">
+                <img src="{{ unit.image.url }}" alt="{{ unit.residence.name }} — {{ unit.code }}">
+              </div>
+            {% else %}
+              <div class="featured-single-media unit-media-placeholder">
+                <span>{{ unit.get_unit_type_display }}</span>
+              </div>
+            {% endif %}
 
-        <div class="unit-card-top">
-          <span class="unit-badge">{{ unit.get_unit_type_display }}</span>
-          <span class="unit-code">#{{ unit.code }}</span>
+            <div class="featured-single-body">
+              <div class="unit-card-top">
+                <span class="unit-badge">{{ unit.get_unit_type_display }}</span>
+                <span class="unit-code">#{{ unit.code }}</span>
+              </div>
+              <h3>{{ unit.residence.name }}</h3>
+              <p class="unit-location">Quartier : {{ unit.residence.borough|default:"Londres" }}</p>
+              <dl class="unit-specs">
+                <div>
+                  <dt>Statut</dt>
+                  <dd>Disponible immédiatement</dd>
+                </div>
+                <div>
+                  <dt>Candidature</dt>
+                  <dd>En ligne via votre espace étudiant</dd>
+                </div>
+              </dl>
+              <div class="featured-single-footer">
+                <div class="unit-price">
+                  <strong>{{ unit.monthly_rent }} £</strong> <span>/ mois</span>
+                </div>
+                <div class="unit-card-actions">
+                  <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
+                  <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">Postuler</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        {% endwith %}
+      {% else %}
+        <div class="units-grid {% if featured_units|length == 2 %}units-grid-2{% endif %}">
+          {% for unit in featured_units %}
+            <article class="unit-card">
+              {% if unit.image %}
+                <div class="unit-media">
+                  <img src="{{ unit.image.url }}" alt="{{ unit.residence.name }} — {{ unit.code }}">
+                </div>
+              {% else %}
+                <div class="unit-media unit-media-placeholder">
+                  <span>{{ unit.get_unit_type_display }}</span>
+                </div>
+              {% endif %}
+
+              <div class="unit-card-top">
+                <span class="unit-badge">{{ unit.get_unit_type_display }}</span>
+                <span class="unit-code">#{{ unit.code }}</span>
+              </div>
+
+              <h3 class="unit-title">{{ unit.residence.name }}</h3>
+              <p class="unit-location">Quartier : {{ unit.residence.borough|default:"Londres" }}</p>
+
+              <div class="unit-price">
+                <strong>{{ unit.monthly_rent }} £</strong> <span>/ mois</span>
+              </div>
+
+              <div class="unit-card-actions">
+                <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
+                <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">Postuler</a>
+              </div>
+            </article>
+          {% endfor %}
         </div>
+      {% endif %}
+    {% else %}
+      <p class="empty-state">Aucun logement n'est affiché pour le moment. Revenez prochainement ou consultez le catalogue.</p>
+    {% endif %}
 
-        <h3 class="unit-title">{{ unit.residence.name }}</h3>
-        <p class="unit-location">Quartier : {{ unit.residence.borough|default:"Londres" }}</p>
-
-        <div class="unit-price">
-          <strong>{{ unit.monthly_rent }} £</strong> <span>/ mois</span>
-        </div>
-
-        <div class="unit-card-actions">
-          <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
-          <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">
-            Postuler
+    <!-- Types de logements filtrables -->
+    <div class="types-strip">
+      <div class="types-strip-label">Rechercher par type</div>
+      <div class="types-strip-grid">
+        {% for code, label in unit_types %}
+          <a class="type-link" href="{% url 'residences:unit_list' %}?unit_type={{ code }}">
+            <span>{{ label }}</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
           </a>
-        </div>
-      </article>
-    {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
   </div>
 </section>
-{% endif %}
 
-<!-- 4. Bandeau d'appel à l'action final -->
-<section class="home-cta">
-  <h2>Prêt à réserver votre prochain logement à Londres ?</h2>
-  <p>Déposez votre candidature en quelques minutes et suivez chaque étape depuis votre espace étudiant.</p>
-  <a class="btn-primary" href="{% url 'applications:create' %}">Déposer une candidature</a>
+<!-- 3. Comment ça marche (bande éditoriale compacte) -->
+<section class="band band-stone">
+  <div class="band-inner">
+    <div class="section-heading-left">
+      <span class="section-eyebrow">Parcours étudiant</span>
+      <h2>Comment ça marche ?</h2>
+      <p>Trois étapes simples pour réserver votre logement avant votre arrivée à Londres.</p>
+    </div>
+
+    <div class="steps-row">
+      <div class="step-col">
+        <span class="step-number">01</span>
+        <h3>Explorez le catalogue</h3>
+        <p>Filtrez les résidences par quartier et par type de logement (individuelle, en-suite, studio ou colocation).</p>
+      </div>
+      <div class="step-col">
+        <span class="step-number">02</span>
+        <h3>Déposez vos vœux</h3>
+        <p>Complétez votre profil, déposez vos justificatifs (passeport, lettre d'admission, visa) et classez vos choix.</p>
+      </div>
+      <div class="step-col">
+        <span class="step-number">03</span>
+        <h3>Suivez votre dossier</h3>
+        <p>Consultez l'avancement de votre candidature et recevez les notifications à chaque étape jusqu'à la réservation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Nos services (grille bordée sobre 4x2) -->
+<section class="band band-cream" id="services">
+  <div class="band-inner">
+    <div class="section-heading-left">
+      <span class="section-eyebrow">Plateforme</span>
+      <h2>Nos services</h2>
+      <p>Tout ce qui est centralisé sur London Student Living pour gérer votre hébergement de bout en bout.</p>
+    </div>
+
+    <div class="services-ledger">
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="2" width="16" height="20" rx="2"/>
+            <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>
+          </svg>
+        </div>
+        <h3>Résidences</h3>
+        <p>Organisation claire de nos résidences universitaires à Londres par quartier.</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9"/>
+          </svg>
+        </div>
+        <h3>Hébergements</h3>
+        <p>Chambres, studios et disponibilités mis à jour avec loyers mensuels en livres (£).</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <h3>Profil étudiant</h3>
+        <p>Gestion de vos informations personnelles, université et contact d'urgence.</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M9 15l2 2 4-4"/>
+          </svg>
+        </div>
+        <h3>Candidatures</h3>
+        <p>Dépôt en ligne de vos dates, vœux classés et suivi du statut de votre dossier.</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6M8 13h8M8 17h5"/>
+          </svg>
+        </div>
+        <h3>Contrats</h3>
+        <p>Suivi structuré des accords d'occupation et des dates de séjour.</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <path d="M2 10h20"/>
+          </svg>
+        </div>
+        <h3>Paiements</h3>
+        <p>Visibilité sur les loyers, dépôts de garantie et échéances de votre séjour.</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <h3>Maintenance</h3>
+        <p>Signalement et suivi des interventions techniques dans votre logement.</p>
+      </article>
+
+      <article class="service-cell">
+        <div class="service-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="M18 17V9M13 17V5M8 17v-3"/>
+          </svg>
+        </div>
+        <h3>Suivi & gestion</h3>
+        <p>Espace dédié aux agents (admission, finance, réception, maintenance).</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 5. À propos de London Student Living -->
+<section class="band band-sage-soft" id="a-propos">
+  <div class="band-inner about-grid">
+    <div class="about-copy">
+      <span class="section-eyebrow">À propos</span>
+      <h2>Une gestion claire des résidences étudiantes à Londres</h2>
+      <p>
+        London Student Living est une plateforme dédiée à la gestion des résidences universitaires
+        privées à Londres. Elle réunit au même endroit la consultation des logements, le dépôt des
+        candidatures et justificatifs, ainsi que l'accompagnement par nos équipes tout au long du séjour.
+      </p>
+      <p>
+        Que vous soyez étudiant international ou local, votre espace personnel vous permet de suivre
+        chaque décision en toute transparence.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="{% url 'applications:create' %}">Déposer une candidature</a>
+        <a class="btn-outline" href="{% url 'residences:unit_list' %}">Parcourir les résidences</a>
+      </div>
+    </div>
+
+    <div class="about-panel">
+      <h3>Informations utiles</h3>
+      <ul class="about-list">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <div>
+            <strong>Dossier dématérialisé</strong>
+            <span>Passeport, lettre d'admission, visa et justificatifs déposés depuis votre espace.</span>
+          </div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <div>
+            <strong>Vœux par ordre de préférence</strong>
+            <span>Classez jusqu'à 3 choix de résidence et de type de logement dans une seule demande.</span>
+          </div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <div>
+            <strong>Notifications automatiques</strong>
+            <span>Alertes intégrées dès que le statut de votre candidature ou de vos pièces évolue.</span>
+          </div>
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <div>
+            <strong>Équipe dédiée</strong>
+            <span>Des rôles spécialisés : admission, finance, réception et maintenance technique.</span>
+          </div>
+        </li>
+      </ul>
+
+      {% if universities %}
+        <div class="about-universities">
+          <span class="types-strip-label">Universités référencées</span>
+          <div class="uni-tags">
+            {% for uni in universities %}
+              <span class="uni-tag">{{ uni.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
 </section>
 {% endblock %}
