@@ -381,6 +381,7 @@ textarea {
 
 .featured-single-media {
   min-height: 300px;
+  max-height: 380px;
   background: var(--muted);
 }
 
@@ -1444,14 +1445,50 @@ textarea {
 
 .unit-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 0.9rem;
 }
 
 .unit-card-actions a {
-  flex: 1;
+  flex: 1 1 140px;
   padding: 0.62rem 0.85rem;
   font-size: 0.88rem;
+  text-align: center;
+}
+
+.section-more-cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.catalog-notice {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.15rem;
+  background: var(--sage-soft);
+  border: 1px solid #cad6cf;
+  border-radius: var(--radius-sm);
+  color: var(--sage);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.unit-mode-note {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .empty-state {

@@ -1,0 +1,6 @@
+{% extends "accounts/agent_base.html" %}
+{% block title %}{{ unit.residence.name }} #{{ unit.code }} — London Student Living{% endblock %}
+
+{% block agent_content %}
+  {% include "residences/_unit_detail_content.html" %}
+{% endblock %}

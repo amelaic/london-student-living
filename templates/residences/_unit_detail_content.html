@@ -30,10 +30,12 @@
       </div>
 
       <div class="unit-card-actions">
-        {% if request.user.is_authenticated %}
+        {% if can_apply %}
           <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">
             Postuler pour ce logement
           </a>
+        {% elif is_agent_view %}
+          <span class="unit-mode-note">Mode consultation (espace agent)</span>
         {% else %}
           <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}%3Fresidence%3D{{ unit.residence.id }}%26type%3D{{ unit.unit_type }}">
             Se connecter pour postuler

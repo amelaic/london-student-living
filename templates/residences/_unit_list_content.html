@@ -1,8 +1,23 @@
 <section class="catalog-section">
   <div class="catalog-header">
-    <h1>Nos logements disponibles</h1>
-    <p>Explorez nos chambres et studios à Londres, puis postulez directement depuis la fiche du logement.</p>
+    {% if is_agent_view %}
+      <h1>Catalogue des logements</h1>
+      <p>Consultez les chambres et studios disponibles dans nos résidences actives (mode consultation).</p>
+    {% elif can_apply %}
+      <h1>Nos logements disponibles</h1>
+      <p>Filtrez nos chambres et studios à Londres, puis postulez directement depuis la fiche du logement.</p>
+    {% else %}
+      <h1>Exemples de nos logements</h1>
+      <p>Découvrez nos chambres et studios à Londres. Pour postuler à un logement, connectez-vous avec un compte étudiant.</p>
+    {% endif %}
   </div>
+
+  {% if not request.user.is_authenticated %}
+    <div class="catalog-notice">
+      <span>Vous consultez un aperçu public. Connectez-vous pour déposer une candidature.</span>
+      <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'residences:unit_list' %}">Se connecter</a>
+    </div>
+  {% endif %}
 
   <!-- Barre de filtres -->
   <form method="get" class="filter-bar">
@@ -73,13 +88,13 @@
 
           <div class="unit-card-actions">
             <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
-            {% if request.user.is_authenticated %}
+            {% if can_apply %}
               <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">
                 Postuler
               </a>
-            {% else %}
+            {% elif not is_agent_view %}
               <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}%3Fresidence%3D{{ unit.residence.id }}%26type%3D{{ unit.unit_type }}">
-                Postuler
+                Se connecter pour postuler
               </a>
             {% endif %}
           </div>

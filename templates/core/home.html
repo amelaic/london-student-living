@@ -48,12 +48,17 @@
   <div class="band-inner">
     <div class="section-heading-row">
       <div>
-        <span class="section-eyebrow">Catalogue</span>
-        <h2>Logements actuellement disponibles</h2>
-        <p>Sélection issue directement des disponibilités de nos résidences actives.</p>
+        <span class="section-eyebrow">Aperçu</span>
+        <h2>Exemples de nos logements</h2>
+        <p>
+          Découvrez quelques exemples des chambres et studios disponibles dans nos résidences à Londres.
+          {% if not request.user.is_authenticated %}
+            Connectez-vous pour consulter l'ensemble du catalogue et postuler.
+          {% endif %}
+        </p>
       </div>
       <a class="btn-outline" href="{% url 'residences:unit_list' %}">
-        Tout le catalogue
+        Voir plus
         <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14"/>
           <path d="m12 5 7 7-7 7"/>
@@ -85,11 +90,19 @@
               <dl class="unit-specs">
                 <div>
                   <dt>Statut</dt>
-                  <dd>Disponible immédiatement</dd>
+                  <dd>Disponible</dd>
                 </div>
                 <div>
                   <dt>Candidature</dt>
-                  <dd>En ligne via votre espace étudiant</dd>
+                  <dd>
+                    {% if is_agent_view %}
+                      Consultation uniquement
+                    {% elif can_apply %}
+                      En ligne via votre espace étudiant
+                    {% else %}
+                      Connexion requise pour postuler
+                    {% endif %}
+                  </dd>
                 </div>
               </dl>
               <div class="featured-single-footer">
@@ -98,7 +111,11 @@
                 </div>
                 <div class="unit-card-actions">
                   <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
-                  <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">Postuler</a>
+                  {% if can_apply %}
+                    <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">Postuler</a>
+                  {% elif not is_agent_view %}
+                    <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}%3Fresidence%3D{{ unit.residence.id }}%26type%3D{{ unit.unit_type }}">Se connecter pour postuler</a>
+                  {% endif %}
                 </div>
               </div>
             </div>
@@ -132,12 +149,26 @@
 
               <div class="unit-card-actions">
                 <a class="btn-outline" href="{% url 'residences:unit_detail' unit.pk %}">Voir la fiche</a>
-                <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">Postuler</a>
+                {% if can_apply %}
+                  <a class="btn-primary" href="{% url 'applications:create' %}?residence={{ unit.residence.id }}&type={{ unit.unit_type }}">Postuler</a>
+                {% elif not is_agent_view %}
+                  <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}%3Fresidence%3D{{ unit.residence.id }}%26type%3D{{ unit.unit_type }}">Se connecter pour postuler</a>
+                {% endif %}
               </div>
             </article>
           {% endfor %}
         </div>
       {% endif %}
+
+      <div class="section-more-cta">
+        <a class="btn-outline" href="{% url 'residences:unit_list' %}">
+          Voir plus de logements
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
     {% else %}
       <p class="empty-state">Aucun logement n'est affiché pour le moment. Revenez prochainement ou consultez le catalogue.</p>
     {% endif %}
@@ -304,7 +335,11 @@
         chaque décision en toute transparence.
       </p>
       <div class="hero-actions">
-        <a class="btn-primary" href="{% url 'applications:create' %}">Déposer une candidature</a>
+        {% if can_apply %}
+          <a class="btn-primary" href="{% url 'applications:create' %}">Déposer une candidature</a>
+        {% elif not is_agent_view %}
+          <a class="btn-primary" href="{% url 'accounts:login' %}?next={% url 'applications:create' %}">Se connecter pour postuler</a>
+        {% endif %}
         <a class="btn-outline" href="{% url 'residences:unit_list' %}">Parcourir les résidences</a>
       </div>
     </div>

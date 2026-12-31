@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="student-layout">
+  <aside class="student-sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" aria-hidden="true">
+        {{ request.user.first_name|default:request.user.email|slice:":1"|upper }}
+      </div>
+      <div>
+        <strong class="sidebar-name">{{ request.user.get_full_name|default:request.user.email }}</strong>
+        <p class="sidebar-role">Espace agent</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Navigation espace agent">
+      <a href="{% url 'accounts:agent_dashboard' %}"
+         class="sidebar-link {% if request.resolver_match.url_name == 'agent_dashboard' %}active{% endif %}">
+        Tableau de bord
+      </a>
+
+      {% if request.user.is_superuser or can_review_documents %}
+        <a href="{% url 'accounts:agent_documents' %}"
+           class="sidebar-link {% if request.resolver_match.url_name == 'agent_documents' %}active{% endif %}">
+          Justificatifs étudiants
+        </a>
+      {% endif %}
+
+      <a href="{% url 'residences:unit_list' %}"
+         class="sidebar-link {% if request.resolver_match.url_name == 'unit_list' or request.resolver_match.url_name == 'unit_detail' %}active{% endif %}">
+        Catalogue logements
+      </a>
+
+      <a href="{% url 'accounts:logout' %}" class="sidebar-link sidebar-logout">
+        Se déconnecter
+      </a>
+    </nav>
+  </aside>
+
+  <main class="student-main">
+    {% block agent_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

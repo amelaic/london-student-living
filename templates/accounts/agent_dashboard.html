@@ -1,20 +1,37 @@
-{% extends "base.html" %}
-{% block title %}Espace agent — London Student Living{% endblock %}
+{% extends "accounts/agent_base.html" %}
+{% block title %}Espace Agent — London Student Living{% endblock %}
 
-{% block content %}
-<section class="section">
-  <h1>Espace Agent — {{ request.user.get_full_name|default:request.user.email }}</h1>
-  <p>
-    Rôles attribués :
-    {% for role in roles %}
-      <strong>{{ role.name }}</strong>{% if not forloop.last %}, {% endif %}
-    {% empty %}
-      {% if request.user.is_superuser %}<strong>Super Administrateur</strong>{% else %}Aucun rôle attribué{% endif %}
-    {% endfor %}
-  </p>
-  <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
-    <a class="btn-outline" href="{% url 'admin:index' %}">Ouvrir l'administration Django</a>
-    <a class="btn-ghost" style="color: var(--ink); border-color: var(--ink);" href="{% url 'accounts:logout' %}">Se déconnecter</a>
-  </div>
-</section>
+{% block agent_content %}
+<div class="page-header">
+  <h1>Bonjour, {{ request.user.first_name|default:"Agent" }}</h1>
+  <p>Bienvenue dans votre espace de gestion London Student Living.</p>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <p class="flash-message">{{ message }}</p>
+  {% endfor %}
+{% endif %}
+
+<div class="styled-form">
+  <h2>Vos rôles attribués</h2>
+  {% if request.user.is_superuser %}
+    <p>Vous êtes connecté en tant que <strong>Superadministrateur</strong> (accès complet).</p>
+  {% elif roles %}
+    <ul class="documents-list">
+      {% for role in roles %}
+        <li class="document-item">
+          <div class="document-info">
+            <strong class="document-title">{{ role.name }}</strong>
+            {% if role.description %}
+              <small class="doc-note">{{ role.description }}</small>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-state">Aucun rôle ne vous est encore attribué. Contactez un administrateur.</p>
+  {% endif %}
+</div>
 {% endblock %}

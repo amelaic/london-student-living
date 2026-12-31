@@ -1,0 +1,92 @@
+{% extends "accounts/agent_base.html" %}
+{% block title %}Justificatifs étudiants — London Student Living{% endblock %}
+
+{% block agent_content %}
+<section class="page-section">
+  <div class="page-header">
+    <h1>Justificatifs étudiants</h1>
+    <p>Consultez, validez ou refusez les pièces déposées par les étudiants.</p>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <p class="flash-message">{{ message }}</p>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Filtre par statut -->
+  <form method="get" class="styled-form" style="margin-bottom: 1.5rem;">
+    <div style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 220px;">
+        <label for="status">Filtrer par statut</label>
+        <select name="status" id="status">
+          <option value="" {% if not status_filter %}selected{% endif %}>Tous les statuts</option>
+          {% for code, label in statuses %}
+            <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-actions" style="margin-top: 0;">
+        <button type="submit" class="btn-primary">Filtrer</button>
+        <a class="btn-outline" href="{% url 'accounts:agent_documents' %}">Réinitialiser</a>
+      </div>
+    </div>
+  </form>
+
+  <!-- Liste des justificatifs -->
+  <div class="documents-section">
+    <h2>Documents à traiter</h2>
+    {% if documents %}
+      <ul class="documents-list">
+        {% for doc in documents %}
+          <li class="document-item" style="flex-direction: column; align-items: stretch; gap: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;">
+              <div class="document-info">
+                <strong class="document-title">
+                  {{ doc.get_doc_type_display }} — {{ doc.student.user.get_full_name|default:doc.student.user.email }}
+                </strong>
+                <span class="doc-status">
+                  Statut : {{ doc.get_status_display }} · Déposé le {{ doc.uploaded_at|date:"d/m/Y à H:i" }}
+                </span>
+                {% if doc.review_note %}
+                  <small class="doc-note">Remarque enregistrée : {{ doc.review_note }}</small>
+                {% endif %}
+              </div>
+
+              <a class="doc-link" href="{{ doc.file.url }}" target="_blank">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                  <path d="M15 3h6v6"/>
+                  <path d="M10 14 21 3"/>
+                </svg>
+                Voir le fichier
+              </a>
+            </div>
+
+            <!-- Formulaire de validation / refus -->
+            <form method="post" action="{% url 'accounts:agent_document_review' doc.pk %}" class="styled-form" style="padding: 1rem; background: #faf9f6; border: 1px solid #dcd8d0; border-radius: 10px; box-shadow: none;">
+              {% csrf_token %}
+              <p style="margin-bottom: 0.75rem;">
+                <label for="note-{{ doc.pk }}">Commentaire (optionnel, utile en cas de refus)</label>
+                <input type="text" id="note-{{ doc.pk }}" name="review_note" value="{{ doc.review_note }}" placeholder="Ex : Image floue, merci de renvoyer un scan lisible">
+              </p>
+              <div class="form-actions" style="margin-top: 0;">
+                <button type="submit" name="action" value="approve" class="btn-primary">
+                  Valider
+                </button>
+                <button type="submit" name="action" value="reject" class="btn-outline">
+                  Refuser
+                </button>
+              </div>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty-state">Aucun justificatif trouvé pour ce filtre.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

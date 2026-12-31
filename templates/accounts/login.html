@@ -7,12 +7,19 @@
     <h1>Connexion</h1>
     <p class="auth-subtitle">Accédez à votre espace étudiant ou agent.</p>
 
+    {% if next and '/candidatures/' in next %}
+      <div class="flash-message">Connectez-vous avec votre compte étudiant pour postuler à ce logement.</div>
+    {% endif %}
+
     {% if form.non_field_errors %}
       <div class="form-alert">{{ form.non_field_errors }}</div>
     {% endif %}
 
     <form method="post" class="auth-form">
       {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
       {% for field in form %}
         <div class="form-group">
           <label for="{{ field.id_for_label }}">{{ field.label }}</label>

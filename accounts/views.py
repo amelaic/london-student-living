@@ -1,10 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from .forms import EmailLoginForm, StudentRegistrationForm
 from .forms import StudentDocumentForm, StudentProfileForm
 from .models import StudentDocument, User
+from .decorators import agent_required
 
 
 def _redirect_by_role(user):
@@ -34,16 +36,29 @@ def login_view(request):
     if request.user.is_authenticated:
         return _redirect_by_role(request.user)
 
+    next_url = request.POST.get("next") or request.GET.get("next", "")
+
     if request.method == "POST":
         form = EmailLoginForm(request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                if not ((user.is_agent or user.is_superuser) and next_url.startswith("/candidatures/")):
+                    return redirect(next_url)
             return _redirect_by_role(user)
     else:
         form = EmailLoginForm()
 
-    return render(request, "accounts/login.html", {"form": form})
+    return render(
+        request,
+        "accounts/login.html",
+        {"form": form, "next": next_url},
+    )
 
 
 def logout_view(request):
@@ -58,7 +73,6 @@ def student_dashboard(request):
         return redirect("accounts:agent_dashboard")
     return render(request, "accounts/student_dashboard.html")
 
-
 @login_required
 def agent_dashboard(request):
     if request.user.is_student and not request.user.is_superuser:
@@ -66,8 +80,20 @@ def agent_dashboard(request):
     roles = []
     if hasattr(request.user, "agent_profile"):
         roles = request.user.agent_profile.roles.all()
-    return render(request, "accounts/agent_dashboard.html", {"roles": roles})
 
+    can_review_documents = (
+        request.user.is_superuser
+        or request.user.has_role("ADMISSION")
+        or request.user.has_role("ADMIN")
+    )
+    return render(
+        request,
+        "accounts/agent_dashboard.html",
+        {
+            "roles": roles,
+            "can_review_documents": can_review_documents,
+        },
+    )
 
 @login_required
 def student_profile_view(request):
@@ -119,3 +145,46 @@ def student_documents_view(request):
         "accounts/student_documents.html",
         {"form": form, "documents": documents},
     )
+
+
+@agent_required("ADMISSION")
+def agent_documents_view(request):
+    """Liste des justificatifs étudiants à vérifier (réservé au rôle ADMISSION / superuser)."""
+    status_filter = request.GET.get("status", "PENDING")
+    documents = StudentDocument.objects.select_related("student", "student__user")
+    if status_filter:
+        documents = documents.filter(status=status_filter)
+
+    return render(
+        request,
+        "accounts/agent_documents.html",
+        {
+            "documents": documents,
+            "status_filter": status_filter,
+            "statuses": StudentDocument.VerificationStatus.choices,
+            "can_review_documents": True,
+        },
+    )
+
+
+@agent_required("ADMISSION")
+def agent_document_review_view(request, pk):
+    """Valider ou refuser un justificatif avec un commentaire optionnel."""
+    doc = get_object_or_404(StudentDocument.objects.select_related("student__user"), pk=pk)
+
+    if request.method == "POST":
+        action = request.POST.get("action")
+        note = request.POST.get("review_note", "").strip()
+
+        if action == "approve":
+            doc.status = StudentDocument.VerificationStatus.APPROVED
+            doc.review_note = note
+            doc.save()
+            messages.success(request, "Justificatif validé.")
+        elif action == "reject":
+            doc.status = StudentDocument.VerificationStatus.REJECTED
+            doc.review_note = note
+            doc.save()
+            messages.warning(request, "Justificatif refusé.")
+
+    return redirect("accounts:agent_documents")
